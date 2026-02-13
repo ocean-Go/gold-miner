@@ -72,32 +72,41 @@
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 60px;
-            height: 60px;
-            font-size: 50px;
-            text-align: center;
-            line-height: 60px;
+            width: 80px;
+            height: 50px;
             z-index: 10;
+            font-size: 45px;
+            text-align: center;
+            line-height: 50px;
         }
 
-        #claw-container {
+        #rope-container {
             position: absolute;
-            top: 55px;
+            top: 45px;
             left: 50%;
-            width: 4px;
+            width: 6px;
             height: 0;
-            background: #333;
             transform-origin: top center;
             z-index: 5;
         }
 
-        #claw {
+        #rope {
             position: absolute;
-            bottom: -25px;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #8B4513 0%, #654321 50%, #8B4513 100%);
+            border-radius: 3px;
+        }
+
+        #hook {
+            position: absolute;
+            bottom: -35px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 30px;
-            color: #888;
+            font-size: 35px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.5));
         }
 
         .item {
@@ -130,15 +139,6 @@
         @keyframes sparkle {
             0%, 100% { box-shadow: 0 0 15px #00CED1; }
             50% { box-shadow: 0 0 25px #E0FFFF; }
-        }
-
-        .hook-line {
-            position: absolute;
-            width: 3px;
-            background: #333;
-            top: 55px;
-            left: 50%;
-            transform: translateX(-50%);
         }
 
         #message {
@@ -326,18 +326,17 @@
     </div>
 
     <div id="game-container">
-        <button id="touch-btn" ontouchstart="handleTouch(event)">⛏️</button>
+        <button id="touch-btn" ontouchstart="handleTouch(event)">⚓</button>
         <div class="level-bar">
             <div class="level-progress" id="level-progress"></div>
         </div>
         
-        <div id="miner">👨‍ Miner</div>
+        <div id="miner">👨‍🌾</div>
         
-        <div id="claw-container">
-            <div id="claw">🪝</div>
+        <div id="rope-container">
+            <div id="rope"></div>
+            <div id="hook">⚓</div>
         </div>
-        
-        <div id="hook-line" class="hook-line"></div>
         
         <div id="message"></div>
         
@@ -357,9 +356,9 @@
 
     <script>
         const container = document.getElementById('game-container');
-        const clawContainer = document.getElementById('claw-container');
-        const claw = document.getElementById('claw');
-        const hookLine = document.getElementById('hook-line');
+        const ropeContainer = document.getElementById('rope-container');
+        const rope = document.getElementById('rope');
+        const hook = document.getElementById('hook');
         const scoreEl = document.getElementById('score');
         const timeEl = document.getElementById('time');
         const targetEl = document.getElementById('target');
@@ -503,7 +502,7 @@
             if (angle > 70 || angle < -70) {
                 angleDirection *= -1;
             }
-            clawContainer.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+            ropeContainer.style.transform = `translateX(-50%) rotate(${angle}deg)`;
         }
 
         function launchClaw() {
@@ -596,13 +595,11 @@
         }
 
         function updateClawPosition() {
-            clawContainer.style.height = clawLength + 'px';
-            clawContainer.style.top = CLAW_START_Y + 'px';
+            ropeContainer.style.height = clawLength + 'px';
+            ropeContainer.style.top = CLAW_START_Y + 'px';
             
             const rad = angle * Math.PI / 180;
-            clawContainer.style.left = (CLAW_START_X + Math.sin(rad) * clawLength) + 'px';
-            
-            hookLine.style.height = clawLength + 'px';
+            ropeContainer.style.left = (CLAW_START_X + Math.sin(rad) * clawLength) + 'px';
         }
 
         function showScorePopup(points) {
