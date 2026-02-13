@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄金矿工 Gold Miner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #228B22 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 2.5rem;
+            margin: 10px 0;
+        }
+
+        .game-info {
+            display: flex;
+            gap: 30px;
+            background: rgba(0,0,0,0.6);
+            padding: 10px 30px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .info-item {
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .info-item span {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(180deg, #8B4513 0%, #654321 100%);
+            border: 5px solid #4A3520;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #miner {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            font-size: 50px;
+            text-align: center;
+            line-height: 60px;
+            z-index: 10;
+        }
+
+        #claw-container {
+            position: absolute;
+            top: 55px;
+            left: 50%;
+            width: 4px;
+            height: 0;
+            background: #333;
+            transform-origin: top center;
+            z-index: 5;
+        }
+
+        #claw {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+            color: #888;
+        }
+
+        .item {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: default;
+            transition: transform 0.1s;
+        }
+
+        .gold {
+            background: radial-gradient(circle at 30% 30%, #FFD700, #FFA500);
+            box-shadow: 0 0 10px #FFD700;
+        }
+
+        .rock {
+            background: radial-gradient(circle at 30% 30%, #808080, #505050);
+            box-shadow: 0 0 5px #666;
+        }
+
+        .diamond {
+            background: radial-gradient(circle at 30% 30%, #E0FFFF, #00CED1);
+            box-shadow: 0 0 15px #00CED1;
+            animation: sparkle 1s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { box-shadow: 0 0 15px #00CED1; }
+            50% { box-shadow: 0 0 25px #E0FFFF; }
+        }
+
+        .hook-line {
+            position: absolute;
+            width: 3px;
+            background: #333;
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: #FFD700;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 2rem;
+            display: none;
+            z-index: 100;
+            text-align: center;
+        }
+
+        #message.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0); }
+            to { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        #start-screen, #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        #game-over-screen {
+            display: none;
+        }
+
+        .screen-title {
+            color: #FFD700;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #FFD700;
+        }
+
+        .screen-subtitle {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #FFD700;
+        }
+
+        .controls {
+            color: #fff;
+            margin-top: 20px;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .score-popup {
+            position: absolute;
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: floatUp 1s ease forwards;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes floatUp {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-50px); }
+        }
+
+        .level-bar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 200px;
+            height: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .level-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+    <h1>⛏️ 黄金矿工 Gold Miner ⛏️</h1>
+    
+    <div class="game-info">
+        <div class="info-item">分数: <span id="score">0</span></div>
+        <div class="info-item">目标: <span id="target">500</span></div>
+        <div class="info-item">时间: <span id="time">60</span>s</div>
+        <div class="info-item">关卡: <span id="level">1</span></div>
+    </div>
+
+    <div id="game-container">
+        <div class="level-bar">
+            <div class="level-progress" id="level-progress"></div>
+        </div>
+        
+        <div id="miner">👨‍ Miner</div>
+        
+        <div id="claw-container">
+            <div id="claw">🪝</div>
+        </div>
+        
+        <div id="hook-line" class="hook-line"></div>
+        
+        <div id="message"></div>
+        
+        <div id="start-screen">
+            <div class="screen-title">⛏️ 黄金矿工 ⛏️</div>
+            <div class="screen-subtitle">挖到金矿，走向人生巅峰！</div>
+            <button class="btn" onclick="startGame()">开始游戏</button>
+            <div class="controls">按 ⏎ 空格键 或 点击按钮发射钩子</div>
+        </div>
+        
+        <div id="game-over-screen">
+            <div class="screen-title">游戏结束</div>
+            <div class="screen-subtitle">最终得分: <span id="final-score">0</span></div>
+            <button class="btn" onclick="startGame()">再来一次</button>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const clawContainer = document.getElementById('claw-container');
+        const claw = document.getElementById('claw');
+        const hookLine = document.getElementById('hook-line');
+        const scoreEl = document.getElementById('score');
+        const timeEl = document.getElementById('time');
+        const targetEl = document.getElementById('target');
+        const levelEl = document.getElementById('level');
+        const messageEl = document.getElementById('message');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const levelProgress = document.getElementById('level-progress');
+
+        const GAME_WIDTH = 800;
+        const GAME_HEIGHT = 600;
+        const MINER_Y = 60;
+        const CLAW_START_X = GAME_WIDTH / 2;
+        const CLAW_START_Y = 55;
+
+        let score = 0;
+        let timeLeft = 60;
+        let level = 1;
+        let targetScore = 500;
+        let angle = 0;
+        let angleDirection = 1;
+        let clawState = 'swinging'; // swinging, extending, retracting
+        let clawX = CLAW_START_X;
+        let clawY = CLAW_START_Y;
+        let clawLength = 0;
+        let extendSpeed = 8;
+        let retractSpeed = 6;
+        let grabbedItem = null;
+        let items = [];
+        let gameRunning = false;
+        let gameTimer = null;
+        let swingTimer = null;
+
+        const ITEM_TYPES = {
+            gold_small: { emoji: '🟡', score: 50, weight: 1, size: 25, type: 'gold' },
+            gold_medium: { emoji: '🟠', score: 100, weight: 1.5, size: 35, type: 'gold' },
+            gold_large: { emoji: '🔴', score: 250, weight: 2.5, size: 50, type: 'gold' },
+            rock_small: { emoji: '🪨', score: 10, weight: 2, size: 30, type: 'rock' },
+            rock_medium: { emoji: '🌑', score: 20, weight: 3, size: 45, type: 'rock' },
+            rock_large: { emoji: '🌒', score: 40, weight: 4, size: 60, type: 'rock' },
+            diamond: { emoji: '💎', score: 500, weight: 0.5, size: 20, type: 'diamond' }
+        };
+
+        function createItems() {
+            items = [];
+            const levelMultiplier = level * 0.8;
+            
+            // Add gold items
+            const goldCount = 4 + Math.floor(level * 0.5);
+            for (let i = 0; i < goldCount; i++) {
+                const types = ['gold_small', 'gold_medium', 'gold_large'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                addItem(type);
+            }
+            
+            // Add rock items
+            const rockCount = 3 + Math.floor(level * 0.3);
+            for (let i = 0; i < rockCount; i++) {
+                const types = ['rock_small', 'rock_medium', 'rock_large'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                addItem(type);
+            }
+            
+            // Add diamonds (rarer at higher levels)
+            if (Math.random() < 0.3 + level * 0.1) {
+                addItem('diamond');
+            }
+        }
+
+        function addItem(type) {
+            const template = ITEM_TYPES[type];
+            let x, y;
+            let attempts = 0;
+            
+            do {
+                x = template.size + Math.random() * (GAME_WIDTH - template.size * 2);
+                y = MINER_Y + 50 + Math.random() * (GAME_HEIGHT - MINER_Y - 100);
+                attempts++;
+            } while (attempts < 50 && items.some(item => {
+                const dx = item.x - x;
+                const dy = item.y - y;
+                return Math.sqrt(dx*dx + dy*dy) < (item.size + template.size) / 2 + 20;
+            }));
+
+            const item = {
+                id: Math.random().toString(36).substr(2, 9),
+                type,
+                x,
+                y,
+                ...template,
+                element: null
+            };
+
+            const el = document.createElement('div');
+            el.className = `item ${template.type}`;
+            el.style.width = template.size + 'px';
+            el.style.height = template.size + 'px';
+            el.textContent = template.emoji;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            container.appendChild(el);
+            item.element = el;
+            
+            items.push(item);
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = 60;
+            level = 1;
+            targetScore = 500;
+            clawState = 'swinging';
+            clawLength = 0;
+            clawX = CLAW_START_X;
+            clawY = CLAW_START_Y;
+            grabbedItem = null;
+            
+            // Clear old items
+            items.forEach(item => item.element.remove());
+            items = [];
+            
+            updateUI();
+            createItems();
+            
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            gameRunning = true;
+            
+            if (gameTimer) clearInterval(gameTimer);
+            gameTimer = setInterval(gameLoop, 100);
+            
+            if (swingTimer) clearInterval(swingTimer);
+            swingTimer = setInterval(swingClaw, 30);
+        }
+
+        function swingClaw() {
+            if (clawState !== 'swinging') return;
+            
+            angle += angleDirection * 2;
+            if (angle > 70 || angle < -70) {
+                angleDirection *= -1;
+            }
+            clawContainer.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+        }
+
+        function launchClaw() {
+            if (clawState !== 'swinging' || !gameRunning) return;
+            
+            clawState = 'extending';
+            clearInterval(swingTimer);
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            if (clawState === 'extending') {
+                clawLength += extendSpeed;
+                const rad = angle * Math.PI / 180;
+                clawX = CLAW_START_X + Math.sin(rad) * clawLength;
+                clawY = CLAW_START_Y + Math.cos(rad) * clawLength;
+                
+                // Check collision with items
+                for (let item of items) {
+                    if (!item.grabbed) {
+                        const dx = clawX - item.x;
+                        const dy = clawY - item.y;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (dist < item.size / 2 + 10) {
+                            grabItem(item);
+                            break;
+                        }
+                    }
+                }
+                
+                // Check boundaries
+                if (clawX < 0 || clawX > GAME_WIDTH || clawY > GAME_HEIGHT || clawLength > 400) {
+                    clawState = 'retracting';
+                }
+                
+                updateClawPosition();
+            } else if (clawState === 'retracting') {
+                const speed = grabbedItem ? retractSpeed / grabbedItem.weight : retractSpeed;
+                clawLength -= speed;
+                
+                if (grabbedItem) {
+                    const rad = angle * Math.PI / 180;
+                    grabbedItem.x = CLAW_START_X + Math.sin(rad) * clawLength;
+                    grabbedItem.y = CLAW_START_Y + Math.cos(rad) * clawLength;
+                    grabbedItem.element.style.left = grabbedItem.x + 'px';
+                    grabbedItem.element.style.top = grabbedItem.y + 'px';
+                }
+                
+                if (clawLength <= 0) {
+                    clawLength = 0;
+                    clawState = 'swinging';
+                    
+                    if (grabbedItem) {
+                        score += grabbedItem.score;
+                        showScorePopup(grabbedItem.score);
+                        removeItem(grabbedItem);
+                        grabbedItem = null;
+                        
+                        checkLevelComplete();
+                    }
+                    
+                    swingTimer = setInterval(swingClaw, 30);
+                }
+                
+                updateClawPosition();
+            }
+        }
+
+        function grabItem(item) {
+            grabbedItem = item;
+            item.grabbed = true;
+            clawState = 'retracting';
+        }
+
+        function removeItem(item) {
+            item.element.remove();
+            items = items.filter(i => i.id !== item.id);
+            
+            // Check if level is complete
+            const remainingGold = items.filter(i => i.type.includes('gold')).length;
+            if (remainingGold === 0) {
+                setTimeout(() => {
+                    if (items.length === 0) {
+                        nextLevel();
+                    }
+                }, 500);
+            }
+        }
+
+        function updateClawPosition() {
+            clawContainer.style.height = clawLength + 'px';
+            clawContainer.style.top = CLAW_START_Y + 'px';
+            
+            const rad = angle * Math.PI / 180;
+            clawContainer.style.left = (CLAW_START_X + Math.sin(rad) * clawLength) + 'px';
+            
+            hookLine.style.height = clawLength + 'px';
+        }
+
+        function showScorePopup(points) {
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = '+' + points;
+            popup.style.left = '50%';
+            popup.style.top = '100px';
+            container.appendChild(popup);
+            
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function checkLevelComplete() {
+            if (score >= targetScore) {
+                nextLevel();
+            }
+        }
+
+        function nextLevel() {
+            level++;
+            targetScore = Math.floor(targetScore * 1.5);
+            timeLeft = 60;
+            
+            showMessage(`🎉 第 ${level - 1} 关通过！\n第 ${level} 关开始！`);
+            
+            // Clear and recreate items
+            items.forEach(item => item.element.remove());
+            items = [];
+            setTimeout(() => {
+                createItems();
+                messageEl.classList.remove('show');
+            }, 1500);
+        }
+
+        function showMessage(text) {
+            messageEl.textContent = text;
+            messageEl.classList.add('show');
+        }
+
+        function updateUI() {
+            scoreEl.textContent = score;
+            targetEl.textContent = targetScore;
+            timeEl.textContent = timeLeft;
+            levelEl.textContent = level;
+            
+            const progress = Math.min(100, (score / targetScore) * 100);
+            levelProgress.style.width = progress + '%';
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameTimer);
+            clearInterval(swingTimer);
+            
+            finalScoreEl.textContent = score;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        // Timer
+        setInterval(() => {
+            if (gameRunning && clawState === 'swinging') {
+                timeLeft--;
+                updateUI();
+                
+                if (timeLeft <= 0) {
+                    if (score >= targetScore) {
+                        nextLevel();
+                    } else {
+                        gameOver();
+                    }
+                }
+            }
+        }, 1000);
+
+        // Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                if (gameRunning) {
+                    launchClaw();
+                } else if (startScreen.style.display !== 'none') {
+                    startGame();
+                } else if (gameOverScreen.style.display !== 'none') {
+                    startGame();
+                }
+            }
+        });
+
+        container.addEventListener('click', () => {
+            if (gameRunning) {
+                launchClaw();
+            }
+        });
+    </script>
+</body>
+</html>
